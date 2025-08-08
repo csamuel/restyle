@@ -39,14 +39,14 @@ type ClassNameMessage = 'Component must accept a className prop'
 
 export type AcceptsClassName<Type> =
   Type extends keyof React.JSX.IntrinsicElements
-    ? 'className' extends keyof React.JSX.IntrinsicElements[Type]
-      ? Type
-      : ClassNameMessage
-    : Type extends React.ComponentType<infer Props>
-      ? 'className' extends keyof Props
-        ? Type
-        : ClassNameMessage
-      : ClassNameMessage
+  ? 'className' extends keyof React.JSX.IntrinsicElements[Type]
+  ? Type
+  : ClassNameMessage
+  : Type extends React.ComponentType<infer Props>
+  ? 'className' extends keyof Props
+  ? Type
+  : ClassNameMessage
+  : ClassNameMessage
 
 export type DistributiveOmit<Type, Keys extends keyof any> = Type extends any
   ? Omit<Type, Keys>
