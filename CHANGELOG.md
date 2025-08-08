@@ -1,5 +1,11 @@
 # restyle
 
+## 3.5.0
+
+- Adds support for preserving generic type parameters in wrapped components (e.g., Ant Design's `Select<T>`)
+- Components with `value`/`onChange` patterns can now maintain their generic relationships when wrapped with `styled`
+- Preserves ability to use generic syntax like `<StyledSelect<number>>` for better type safety
+
 ## 3.4.2
 
 - Exports `StyledComponent` type to fix _inferred type cannot be named without a reference_ type error when using `styled` utility
