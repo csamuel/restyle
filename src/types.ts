@@ -52,6 +52,39 @@ export type DistributiveOmit<Type, Keys extends keyof any> = Type extends any
   ? Omit<Type, Keys>
   : never
 
+// Merge original component props with style props by omitting overlapping keys from the original
+export type MergeStyleAndComponentProps<ComponentProps, StyleProps extends object> =
+  DistributiveOmit<ComponentProps, keyof StyleProps> & StyleProps
+
+// Add css/className support to any props
+export type WithCssAndClassName<Props> = Props & {
+  css?: CSSObject
+  className?: string
+}
+
+// Extract the props from a callable React component type
+export type InferComponentProps<Component> = Component extends (
+  props: infer P,
+  ...args: any[]
+) => any
+  ? P
+  : never
+
+// Preserve up to three generic parameters of a callable component's call signature
+// while replacing its props with merged style props and css/className additions.
+export type PreserveComponentGenerics<
+  Component,
+  StyleProps extends object,
+> = Component extends <A>(props: infer P, ...args: infer R) => infer Ret
+  ? <A>(props: WithCssAndClassName<MergeStyleAndComponentProps<P, StyleProps>>, ...args: R) => Ret
+  : Component extends <A, B>(props: infer P, ...args: infer R) => infer Ret
+    ? <A, B>(props: WithCssAndClassName<MergeStyleAndComponentProps<P, StyleProps>>, ...args: R) => Ret
+    : Component extends <A, B, C>(props: infer P, ...args: infer R) => infer Ret
+      ? <A, B, C>(props: WithCssAndClassName<MergeStyleAndComponentProps<P, StyleProps>>, ...args: R) => Ret
+      : StyledComponent<
+          MergeStyleAndComponentProps<InferComponentProps<Component>, StyleProps>
+        >
+
 export declare namespace RestyleJSX {
   export type Element = React.JSX.Element
   export type ElementType = React.JSX.ElementType

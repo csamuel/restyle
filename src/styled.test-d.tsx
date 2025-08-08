@@ -416,6 +416,87 @@ test('generic types with multiple generics are preserved', () => {
   })
 })
 
+test('AntD-like Select generic onChange is preserved when wrapped', () => {
+  type BaseOption<T> = { label: string; value: T }
+  type SelectProps<T> = {
+    options?: BaseOption<T>[]
+    value?: T
+    onChange?: (value: T) => void
+    className?: string
+  }
+  const Select = <T,>(props: SelectProps<T>) => null as any
+
+  const StyledSelect = styled(
+    Select,
+    ({ color }: { color?: string }) => ({ color: color ?? 'inherit' })
+  )
+
+  // ensure generic parameter is preserved on onChange
+  const onChangeNumber = (v: number) => {}
+  const onChangeString = (v: string) => {}
+
+  const t1 = (
+    <>
+      <Select<number> value={1} onChange={onChangeNumber} />
+      <StyledSelect<number> value={1} onChange={onChangeNumber} />
+      <Select<string> value={'a'} onChange={onChangeString} />
+      <StyledSelect<string> value={'a'} onChange={onChangeString} />
+    </>
+  )
+
+  // Type-level assertions on onChange param
+  type StyledSelectNumProps = Parameters<typeof StyledSelect<number>>[0]
+  type StyledSelectStrProps = Parameters<typeof StyledSelect<string>>[0]
+  type OnChangeNum = NonNullable<StyledSelectNumProps['onChange']>
+  type OnChangeStr = NonNullable<StyledSelectStrProps['onChange']>
+  expectTypeOf<Parameters<OnChangeNum>[0]>().toEqualTypeOf<number>()
+  expectTypeOf<Parameters<OnChangeStr>[0]>().toEqualTypeOf<string>()
+})
+
+test('forwardRef generic component is preserved when wrapped', () => {
+  type Option<T> = { label: string; value: T }
+  type Props<T> = {
+    options: Option<T>[]
+    onChange?: (value: T) => void
+    className?: string
+  }
+
+  const Forward = (<T,>(props: Props<T>, _ref: React.Ref<HTMLDivElement>) =>
+    null) as unknown as (<T,>(
+    props: Props<T> & { ref?: React.Ref<HTMLDivElement> }
+  ) => any)
+
+  const StyledForward = styled(
+    Forward,
+    ({ color }: { color?: string }) => ({ color: color ?? 'inherit' })
+  )
+
+  const numChange = (v: number) => {}
+  const strChange = (v: string) => {}
+
+  const t = (
+    <>
+      <Forward<number> options={[{ label: 'a', value: 1 }]} onChange={numChange} />
+      <StyledForward<number>
+        options={[{ label: 'a', value: 1 }]}
+        onChange={numChange}
+      />
+      <StyledForward<string>
+        options={[{ label: 'a', value: 'x' }]}
+        onChange={strChange}
+      />
+    </>
+  )
+
+  // Type-level assertions for forwardRef generic onChange param
+  type StyledForwardNumProps = Parameters<typeof StyledForward<number>>[0]
+  type StyledForwardStrProps = Parameters<typeof StyledForward<string>>[0]
+  type OnChangeNumF = NonNullable<StyledForwardNumProps['onChange']>
+  type OnChangeStrF = NonNullable<StyledForwardStrProps['onChange']>
+  expectTypeOf<Parameters<OnChangeNumF>[0]>().toEqualTypeOf<number>()
+  expectTypeOf<Parameters<OnChangeStrF>[0]>().toEqualTypeOf<string>()
+})
+
 test('class components work', () => {
   class WithClass extends Component<{ className?: string }> {
     override render() {

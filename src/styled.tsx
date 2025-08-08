@@ -8,6 +8,8 @@ import type {
   FunctionComponent,
   StyleResolver,
   StyledComponent,
+  PreserveComponentGenerics,
+  MergeStyleAndComponentProps,
 } from './types.js'
 import type { JSX } from './jsx-runtime.js'
 
@@ -38,11 +40,22 @@ export function styled<
   DistributiveOmit<React.ComponentProps<TagName>, keyof StyleProps> & StyleProps
 >
 
+// Generic component overloads to preserve AntD-like generics
+export function styled<
+  Props extends { className?: string },
+  GenericComponent extends (props: Props, ...args: any[]) => any,
+  StyleProps extends object,
+>(
+  Component: GenericComponent,
+  styles?: CSSObject | StyleResolver<StyleProps, Props>
+): PreserveComponentGenerics<GenericComponent, StyleProps>
+
 export function styled(
   Component:
     | AcceptsClassName<any>
     | React.ComponentClass<{ className?: string }>
-    | FunctionComponent<any>,
+    | FunctionComponent<any>
+    | ((props: any, ...args: any[]) => any),
   styles?: CSSObject | ((styleProps: any, props: any) => CSSObject)
 ): StyledComponent<any> {
   return ({
